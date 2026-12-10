@@ -1,4 +1,4 @@
-name: Flystrap v1.0 APK Release
+name: Flystrap v1.0 HTML to APK Release
 
 on:
   push:
@@ -9,12 +9,17 @@ permissions:
   contents: write
 
 jobs:
-  build-apk:
+  build-html-apk:
     runs-on: ubuntu-latest
 
     steps:
       - name: Kodu yüklə (Checkout)
         uses: actions/checkout@v4
+
+      - name: Node.js quraşdır
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - name: Java JDK 17 quraşdır
         uses: actions/setup-java@v4
@@ -22,14 +27,29 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Gradle üçün icazə ver
-        run: chmod +x ./gradlew
+      - name: Web fayllarını qovluğa yığ
+        run: |
+          mkdir -p www
+          cp "index(4).html" www/index.html
+          # Əlavə CSS, JS və ya şəkil fayllarınız varsa onları da kopyalayır
+          cp -r *.css *.js assets icons 2>/dev/null || true
 
-      - name: Debug APK Build et
-        run: ./gradlew assembleDebug
+      - name: Capacitor layihəsini sıfırdan qur
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Flystrap" "com.flystrap.app" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: APK Build et
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
 
       - name: APK faylının adını dəyiş
-        run: mv app/build/outputs/apk/debug/app-debug.apk Flystrap-v1.0.apk
+        run: mv android/app/build/outputs/apk/debug/app-debug.apk Flystrap-v1.0.apk
 
       - name: GitHub Release yarat (v1.0)
         uses: softprops/action-gh-release@v2
