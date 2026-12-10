@@ -21,23 +21,33 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Java JDK 17 quraşdır
+      - name: Java JDK 21 quraşdır
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
+
+      - name: Android SDK quraşdır
+        uses: android-actions/setup-android@v3
 
       - name: Web fayllarını qovluğa yığ
         run: |
           mkdir -p www
-          cp "index(4).html" www/index.html
-          # Əlavə CSS, JS və ya şəkil fayllarınız varsa onları da kopyalayır
+          if [ -f "index (4).html" ]; then
+            cp "index (4).html" www/index.html
+          elif [ -f "index(4).html" ]; then
+            cp "index(4).html" www/index.html
+          else
+            echo "XƏTA: index (4).html tapılmadı! Mövcud fayllar:"
+            ls -la
+            exit 1
+          fi
           cp -r *.css *.js assets icons 2>/dev/null || true
 
-      - name: Capacitor layihəsini sıfırdan qur
+      - name: Capacitor layihəsini qur
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Flystrap" "com.flystrap.app" --web-dir www
           npx cap add android
           npx cap sync android
@@ -46,7 +56,7 @@ jobs:
         run: |
           cd android
           chmod +x ./gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: APK faylının adını dəyiş
         run: mv android/app/build/outputs/apk/debug/app-debug.apk Flystrap-v1.0.apk
