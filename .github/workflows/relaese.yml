@@ -1,0 +1,43 @@
+name: Flystrap v1.0 APK Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu yüklə (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Java JDK 17 quraşdır
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gradle üçün icazə ver
+        run: chmod +x ./gradlew
+
+      - name: Debug APK Build et
+        run: ./gradlew assembleDebug
+
+      - name: APK faylının adını dəyiş
+        run: mv app/build/outputs/apk/debug/app-debug.apk Flystrap-v1.0.apk
+
+      - name: GitHub Release yarat (v1.0)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: "Flystrap v1.0"
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: Flystrap-v1.0.apk
+          
