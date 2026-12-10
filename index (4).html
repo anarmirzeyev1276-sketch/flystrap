@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flystrap</title>
+<style>
+:root{--a:#ffb454;--bg:#0e1330;--t:#eef0ff;--m:#9aa3d6;--l:#ffffff1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,sans-serif}
+#v{max-width:560px;margin:auto;padding-bottom:40px}
+.hero{padding:38px 18px 20px;background:linear-gradient(#1b2160,#6b3f8f 62%,#ff9a5c);border-radius:0 0 28px 28px}
+.hero h1{margin:0;font:italic 700 36px Georgia,serif}
+.hero small{display:block;margin:6px 0 18px;color:#ffffffd0}
+.top{display:flex;align-items:center;gap:12px;padding:16px;font:700 19px Georgia,serif}
+.pad{padding:0 16px}
+.li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--l)}
+.li i{font-style:normal;font-size:22px;width:28px;text-align:center}.li b{flex:1;font-weight:600}
+.sl{padding:14px 16px;border-bottom:1px solid var(--l)}
+.r,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row{margin-top:10px}.row button{flex:1}
+small{color:var(--m);word-break:break-all}
+button{background:var(--a);color:#1a1030;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700}
+button.g{background:var(--l);color:var(--t)}
+.big{width:100%;padding:15px;font-size:17px}
+input[type=text],textarea{width:100%;background:#0000004d;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:9px;font:12px monospace;margin-top:8px}
+img{height:44px;border-radius:8px;background:#0006}img.w{width:100%;height:auto;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:8px 16px;border-radius:20px;background:var(--l)}.chip.on{background:var(--a);color:#1a1030;font-weight:700}
+.sw input{display:none}.sw s{display:block;width:46px;height:28px;border-radius:14px;background:var(--l);position:relative}
+.sw s:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+s{background:var(--a)}.sw input:checked+s:after{left:21px}
+.dot{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
+#t{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2a2f63;padding:10px 16px;border-radius:20px;opacity:0;transition:.2s;z-index:99;pointer-events:none;text-align:center}#t.show{opacity:1}
+#o{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:50;background:linear-gradient(#1b2160,#6b3f8f 62%,#ff9a5c) center/cover;font:italic 700 28px Georgia,serif}
+#o.show{display:flex}
+#o b{display:block;height:5px;width:60%;background:#ffffff33;border-radius:3px;overflow:hidden}
+#o b:after{content:"";display:block;height:100%;background:var(--a);animation:l 2.2s linear forwards}
+@keyframes l{from{width:0}to{width:100%}}
+#o.classic{background:#1e5bd8}#o.minimal b{display:none}
+#o.fluent span{background:#0007;padding:14px 26px;border-radius:18px}
+</style></head><body>
+<div id=v></div><div id=o><span>✈ Flystrap</span><b></b></div><div id=t></div>
+<script>
+const $=s=>document.querySelector(s),L=localStorage,A=window.Android;
+let S=Object.assign({on:{},p:{},f:{},ac:'#ffb454',am:0,st:'fluent',bg:'',pl:'',ja:0,auto:1,pf:{},t:''},JSON.parse(L.fs||'{}'));
+const theme=()=>{const r=document.documentElement.style;r.setProperty('--a',S.ac);r.setProperty('--bg',S.am?'#000':'#0e1330')},
+save=()=>{L.fs=JSON.stringify(S);theme()},
+T=m=>{const e=$('#t');e.textContent=m;e.className='show';setTimeout(()=>e.className='',2400)},
+K=(m,s)=>m.id+'_'+s[0],
+P=(m,s)=>S.p[K(m,s)]!==undefined?S.p[K(m,s)]:s[2],
+sw=k=>`<label class=sw><input type=checkbox ${S[k]?'checked':''} onchange="S['${k}']=this.checked;save()"><s></s></label>`,
+rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)}),
+thumb=(u,m)=>new Promise(r=>{const g=new Image();g.onload=()=>{const k=Math.min(1,m/Math.max(g.width,g.height)),c=document.createElement('canvas');c.width=g.width*k;c.height=g.height*k;c.getContext('2d').drawImage(g,0,0,c.width,c.height);r(c.toDataURL(m>200?'image/jpeg':'image/png',.8))};g.onerror=()=>r('');g.src=u});
+
+/* Menus that swap files. s = [id, label, default path inside the target folder] */
+const M=[
+{id:'sky',n:'Sky',i:'🌌',a:'image/png',all:1,s:[['up','Top','content/sky/sky512_up.tex'],['dn','Bottom','content/sky/sky512_dn.tex'],['ft','Front','content/sky/sky512_ft.tex'],['bk','Back','content/sky/sky512_bk.tex'],['lf','Left','content/sky/sky512_lf.tex'],['rt','Right','content/sky/sky512_rt.tex']]},
+{id:'sl',n:'ShiftLock',i:'🎯',a:'image/png',s:[['c','ShiftLock cursor','content/textures/MouseLockedCursor.png']]},
+{id:'cu',n:'Cursor',i:'🖱️',a:'image/png',s:[['a','Arrow','content/textures/Cursors/KeyboardMouse/ArrowCursor.png'],['f','Arrow far','content/textures/Cursors/KeyboardMouse/ArrowFarCursor.png']]},
+{id:'ds',n:'Death sound',i:'💀',a:'audio/*',s:[['o','Death sound (.ogg)','content/sounds/ouch.ogg']]},
+{id:'cs',n:'Character sounds',i:'👣',a:'audio/*',s:[['j','Jump','content/sounds/action_jump.mp3'],['l','Land','content/sounds/action_jump_land.mp3'],['s','Footsteps','content/sounds/action_footsteps_plastic.mp3'],['g','Get up','content/sounds/action_get_up.mp3'],['w','Swim','content/sounds/action_swim.mp3']]},
+{id:'fo',n:'Font',i:'🔤',a:'.ttf,.otf',s:[['f','Font file','content/fonts/SourceSansPro-Regular.ttf']]},
+{id:'em',n:'Emoji',i:'😀',a:'.ttf',s:[['e','Emoji font','content/fonts/TwemojiMozilla.ttf']]},
+{id:'cf',n:'Custom files',i:'📁',a:'*/*',s:[1,2,3,4,5,6].map(n=>['f'+n,'File '+n,''])}
+];
+
+/* Menus with their own settings */
+const X=[
+{id:'ls',n:'Launcher style',i:'🚀',d:()=>S.st,r:()=>`<div class=sl><b>Style</b><div class=chips>${['fluent','classic','minimal'].map(x=>`<span class="chip ${S.st==x?'on':''}" onclick="S.st='${x}';save();go('ls')">${x}</span>`).join('')}</div></div>
+<div class="sl r"><b>Apply files on launch</b>${sw('auto')}</div>
+<div class=sl><b>Splash background</b><div class=row><button onclick=bgPick()>Choose image</button>${S.bg?`<button class=g onclick="S.bg='';save();go('ls')">Remove</button>`:''}</div>${S.bg?`<img class=w src="${S.bg}">`:''}</div>
+<div class=sl><button class="big g" onclick=splash()>Preview</button></div>`},
+{id:'th',n:'Theme',i:'🎨',d:()=>S.am?'Black':'Dusk',r:()=>`<div class=sl><b>Accent colour</b><div class=chips>${['#ffb454','#7dd3fc','#86efac','#f9a8d4','#c4b5fd','#fca5a5'].map(c=>`<div class=dot style="background:${c};border-color:${S.ac==c?'#fff':'transparent'}" onclick="S.ac='${c}';save();go('th')"></div>`).join('')}</div></div>
+<div class="sl r"><b>Pure black background</b>${sw('am')}</div>`},
+{id:'qj',n:'Quick join',i:'⚡',d:()=>S.pl||'Off',r:()=>`<div class=sl><b>Place ID</b><input type=text inputmode=numeric value="${S.pl}" placeholder="Place ID of the game" onchange="S.pl=this.value.replace(/\\D/g,'');save()"></div>
+<div class="sl r"><b>Join this place on launch</b>${sw('ja')}</div>
+<div class=sl><button class=big onclick="launch()">Launch it now</button></div>`},
+{id:'pr',n:'Profiles',i:'💾',d:()=>Object.keys(S.pf).length+' saved',r:()=>`<div class=sl><b>Save current setup</b><input type=text id=pn placeholder="Profile name"><div class=row><button onclick=pSave()>Save profile</button></div></div>
+${Object.keys(S.pf).map(x=>`<div class="sl r"><b>${x}</b><span><button onclick="pLoad('${x}')">Load</button> <button class=g onclick="pDel('${x}')">✕</button></span></div>`).join('')}
+<div class=sl><b>Export or import</b><textarea id=px rows=4 placeholder="Profile JSON"></textarea><div class=row><button class=g onclick=pExp()>Export</button><button onclick=pImp()>Import</button></div><small>Profiles keep settings and paths. Chosen files stay on this phone.</small></div>`}
+];
+const ALL=[...M,...X],sub=m=>m.s?(S.on[m.id]?'On':'Off'):m.d();
+
+function home(){$('#v').innerHTML=`<div id=hm><div class=hero><h1>Flystrap</h1><small>${S.t?'Target: '+S.t:'No target folder yet'}</small><button class=big onclick=launch()>▶ Launch Roblox</button></div>
+<div class=li onclick=A.pickFolder()><i>📂</i><b>Target folder</b><small>${S.t?'Change':'Choose'}</small></div>
+${ALL.map(m=>`<div class=li onclick="go('${m.id}')"><i>${m.i}</i><b>${m.n}</b><small>${sub(m)}</small></div>`).join('')}
+<div class="pad row" style="margin-top:18px"><button class=g onclick=restore()>Restore originals</button><button onclick=apply()>Apply</button></div></div>`}
+
+function go(id){const m=ALL.find(x=>x.id==id);$('#v').innerHTML=`<div class=top><button class=g onclick=home()>←</button>${m.i} ${m.n}</div>`+(m.s?fm(m):m.r())}
+
+function fm(m){return `<div class="sl r"><b>Use ${m.n.toLowerCase()}</b><label class=sw><input type=checkbox ${S.on[m.id]?'checked':''} onchange="S.on['${m.id}']=this.checked;save()"><s></s></label></div>`
++(m.all?`<div class=sl><button class=big onclick="pick(['${m.s.map(s=>K(m,s)).join("','")}'],'${m.a}')">One image for all faces</button></div>`:'')
++m.s.map(s=>{const k=K(m,s),f=S.f[k];return `<div class=sl><div class=r><b>${s[1]}</b>${f&&f.th?`<img src="${f.th}">`:''}</div><small>${f?f.n+' ('+f.z+')':'No file chosen'}</small><input type=text value="${P(m,s)}" placeholder="content/folder/file.ext" onchange="S.p['${k}']=this.value;save()"><div class=row><button onclick="pick(['${k}'],'${m.a}')">Choose file</button>${f?`<button class=g onclick="clr('${k}')">Remove</button>`:''}</div></div>`}).join('')}
+
+function pick(ks,a){const i=document.createElement('input');i.type='file';i.accept=a;i.onchange=async()=>{const f=i.files[0];if(!f)return;const u=await rd(f),b=u.split(',')[1],th=f.type.startsWith('image/')?await thumb(u,96):'',id=ks[0].split('_')[0];ks.forEach(k=>{A.saveFile(k,b);S.f[k]={n:f.name,z:Math.round(f.size/1024)+' KB',th}});S.on[id]=1;save();go(id);T('Saved')};i.click()}
+function clr(k){A.del(k);delete S.f[k];save();go(k.split('_')[0])}
+
+function items(all){const a=[];ALL.forEach(m=>m.s&&m.s.forEach(s=>{const k=K(m,s),p=P(m,s).trim().replace(/^\/+/,'');if(p&&(all||S.on[m.id]&&S.f[k]))a.push({k,d:p})}));return a}
+const need=()=>S.t?0:(T('Choose the target folder first'),1);
+function apply(){if(need())return;const a=items();T(a.length?A.apply(JSON.stringify(a)):'Nothing enabled yet')}
+function restore(){if(need())return;T(A.restore(JSON.stringify(items(1))))}
+function splash(cb){const o=$('#o');o.className='show '+S.st;o.style.backgroundImage=S.bg?`url(${S.bg})`:'';setTimeout(()=>{o.className='';cb&&cb()},2400)}
+function launch(){if(S.auto&&S.t&&items().length)T(A.apply(JSON.stringify(items())));splash(()=>A.launch(S.ja&&S.pl?'roblox://experiences/start?placeId='+S.pl:''))}
+function bgPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{if(i.files[0]){S.bg=await thumb(await rd(i.files[0]),720);save();go('ls')}};i.click()}
+
+const snap=()=>JSON.stringify({on:S.on,p:S.p,ac:S.ac,am:S.am,st:S.st,pl:S.pl,ja:S.ja,auto:S.auto});
+function pSave(){const n=$('#pn').value.trim().replace(/[^\w -]/g,'');if(!n)return T('Enter a name');S.pf[n]=JSON.parse(snap());save();go('pr')}
+function pLoad(n){Object.assign(S,JSON.parse(JSON.stringify(S.pf[n])));save();go('pr');T('Loaded '+n)}
+function pDel(n){delete S.pf[n];save();go('pr')}
+function pExp(){$('#px').value=snap()}
+function pImp(){try{Object.assign(S,JSON.parse($('#px').value));save();go('pr');T('Imported')}catch(e){T('Invalid JSON')}}
+
+window.onFolder=n=>{S.t=n;save();home()};
+try{const n=A.folder();if(n!==undefined)S.t=n}catch(e){}
+theme();home();
+</script></body></html>
